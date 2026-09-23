@@ -14,7 +14,7 @@ import logging
 #from glob import glob
  
 # Define the search keywords
-search_words = ['*.jpg', '*.jpeg', '*.png', '*.bmp', '*.gif', '*.mov']
+search_words = ['*.jpg', '*.jpeg', '*.png', '*.bmp', '*.gif', '*.mov', 'avi']
 #['Genomförandebeskrivning', 'administrativa föreskrifter', 'AF', 'GB', 'mervärdersbeskrivning']
  
 
@@ -26,7 +26,8 @@ logger = logging.getLogger()
 PROJECT_ROOT = r'c:\Testing'
 input_dir = os.path.join(PROJECT_ROOT, 'input')
 output_dir = os.path.join(PROJECT_ROOT, 'output')
-image_extensions = ('.jpg', '.jpeg', '.png', '.bmp', '.gif', '.mov','mp4','HEIC')
+image_extensions = ('.jpg', '.jpeg', '.png', '.bmp', '.gif', '.heic',
+                    '.mov','.mp4', '.hevc' '.avi')
 
 """ create logging module"""
 class Logger:
@@ -86,8 +87,8 @@ def copy_file_ext(input_dir, output_dir, search_words):
     image_files = []
     for root, dirs, files in os.walk(input_dir):
         for file in files:
-            if file.lower().endswith(image_extensions):
-                image_files.append(os.path.join(root, file))  # do I need dirs?
+            if file.lower().endswith(image_extensions):         # it filter the files
+                image_files.append(os.path.join(root, file))    # do I need dirs?
 
     # Use ThreadPoolExecutor with controlled max_workers
     # Adjust max_workers based on system resources.  A value of 5-10 is usually safe 
