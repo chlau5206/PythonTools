@@ -1,0 +1,39 @@
+# Clean to Unicode      10/6/26
+
+import chardet
+import os
+
+def clean_to_unicode(path):
+    with open(path, "rb") as f:
+        raw = f.read()
+
+    # Detect encoding (Big5, GBK, ASCII, UTF-8, etc.)
+    detected = chardet.detect(raw)
+    enc = detected["encoding"] or "utf-8"
+
+    # Decode with replacement for unreadable bytes
+    text = raw.decode(enc, errors="replace")
+
+    # Replace unreadable characters (�) with space
+    cleaned = text.replace("�", " ")
+
+    # Write back as UTF‑8 (NO BOM)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(cleaned)
+
+    print(f"{path}: {enc} → UTF‑8 (no BOM)")
+
+
+# Ask user for root directory
+default_root = os.getcwd()
+user_input = input(f"Enter root directory (default = {default_root}): ").strip()
+
+root = user_input if user_input else default_root
+
+print(f"\nProcessing root: {root}\n")
+
+# Walk directory
+for dirpath, _, filenames in os.walk(root):
+    for name in filenames:
+        full = os.path.join(dirpath, name)
+        clean_to_unicode(full)

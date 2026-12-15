@@ -1,0 +1,91 @@
+# Base64 encoding - decoding tool
+... 
+	Purpose: Convert between binary (EXE, DLL, ZIP, PDF, anything) and Base64 text
+	Usage: python Base_tool.py [--encode|--decode, --gzip, --chunk n] input output
+	Notes:
+	* 	File size: +33%
+	* 	Base64 can encode large files, but you should NOT embed large Base64 blocks inside Obsidian or Markdown.  Store large binaries externally in .assets/ folders instead.
+	* 	Base64 text is not encryption
+	*   Good news: Base64 is reversible with zero loss.
+	* 	Base64 is safe for any binary format
+	* 	Base64 is ASCII-only
+	* 	Line can get extremely long
+	* 	Gzip before Base64, more advanaget
+	* 	Safe for transfer but not ideal for storage
+	* 	Slower for huge files
+	* 	Base64 is widely supported (cross-platform)
+...	
+
+import argparse
+import base64
+import gzip
+from pathlib import Path
+
+
+def encode_file(input_path: Path, output_path: Path, use_gzip=False, chunk_size=None):
+    """Encode a binary file into Base64 ASCII text, optionally gzip first."""
+    data = input_path.read_bytes()
+
+    # Optional gzip compression
+    if use_gzip:
+        data = gzip.compress(data)
+
+    # Base64 encode
+    b64 = base64.b64encode(data).decode("ascii")
+
+    # Optional chunking
+    if chunk_size:
+        chunks = [b64[i:i + chunk_size] for i in range(0, len(b64), chunk_size)]
+        b64 = "\n".join(chunks)
+
+    output_path.write_text(b64, encoding="ascii")
+    print(f"ENCODED: {input_path} -> {output_path}")
+
+
+def decode_file(input_path: Path, output_path: Path, use_gzip=False):
+    """Decode Base64 ASCII text back into binary, optionally gunzip."""
+    text = input_path.read_text(encoding="ascii")
+
+    # Remove all whitespace (chunked or not)
+    b64 = "".join(text.split())
+
+    # Base64 decode
+    data = base64.b64decode(b64)
+
+    # Optional gunzip
+    if use_gzip:
+        data = gzip.decompress(data)
+
+    output_path.write_bytes(data)
+    print(f"DECODED: {input_path} -> {output_path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Base64 encode/decode tool with optional gzip and chunking."
+    )
+
+    parser.add_argument("--encode", action="store_true", help="Encode binary → Base64 text")
+    parser.add_argument("--decode", action="store_true", help="Decode Base64 text → binary")
+    parser.add_argument("--gzip", action="store_true", help="Apply gzip before encoding or after decoding")
+    parser.add_argument("--chunk", type=int, default=None,
+                        help="Split Base64 output into chunks of N characters")
+
+    parser.add_argument("input", help="Input file path")
+    parser.add_argument("output", help="Output file path")
+
+    args = parser.parse_args()
+
+    input_path = Path(args.input)
+    output_path = Path(args.output)
+
+    if args.encode:
+        encode_file(input_path, output_path, use_gzip=args.gzip, chunk_size=args.chunk)
+    elif args.decode:
+        decode_file(input_path, output_path, use_gzip=args.gzip)
+    else:
+        print("ERROR: You must specify either --encode or --decode")
+
+
+if __name__ == "__main__":
+    main()
